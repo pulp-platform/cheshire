@@ -66,7 +66,7 @@ chs-clean-deps:
 ######################
 
 CHS_NONFREE_REMOTE ?= git@iis-git.ee.ethz.ch:pulp-restricted/cheshire-nonfree.git
-CHS_NONFREE_COMMIT ?= 68f8891d1c597e1f3efb219530b7bb06a9a767de
+CHS_NONFREE_COMMIT ?= 3f5b4c919144cfa0c663294d6741e3bcad8af5b2
 
 CHS_PHONY += chs-nonfree-init
 chs-nonfree-init:
