@@ -155,29 +155,26 @@ module cheshire_soc import cheshire_pkg::*; #(
 
   // Non-debug module reset bus allowing reset from jtag
   logic ndmreset, ndmresetn;
-  logic cheshire_resetgen_n, cheshire_reset_n;
+  logic cheshire_rst_async_n, cheshire_reset_n;
+  logic [3:0] cheshire_rst_sync_q;
+  logic cheshire_reset_q, ndmreset_ack;
 
   tc_clk_inverter i_ndmreset_inverter (
     .clk_i ( ndmreset ),
     .clk_o ( ndmresetn )
   );
 
-  rstgen_bypass #(
-    .NumRegs (4)
-  ) i_cheshire_reset_gen (
-    .clk_i,
-    .rst_ni,
-    .rst_test_mode_ni ( ndmresetn ),
-    .test_mode_i ( ndmreset ),
-    .rst_no ( cheshire_resetgen_n ),
-    .init_no ( )
-  );
-
   tc_clk_and2 i_cheshire_reset_and (
     .clk0_i ( rst_ni ),
-    .clk1_i ( cheshire_resetgen_n ),
-    .clk_o ( cheshire_reset_n )
+    .clk1_i ( ndmresetn ),
+    .clk_o  ( cheshire_rst_async_n )
   );
+
+  always_ff @(posedge clk_i or negedge cheshire_rst_async_n) begin
+    if (!cheshire_rst_async_n) cheshire_rst_sync_q <= '0;
+    else                       cheshire_rst_sync_q <= {cheshire_rst_sync_q[2:0], 1'b1};
+  end
+  assign cheshire_reset_n = cheshire_rst_sync_q[3];
 
   // Interrupt 0 is hardwired to zero by convention.
   // Other internal interrupts are synchronous (for now) and need not be synced;
@@ -948,6 +945,9 @@ module cheshire_soc import cheshire_pkg::*; #(
 
   // Read response is valid one cycle after request
   `FF(dbg_slv_rvalid, dbg_slv_req, 1'b0, clk_i, cheshire_reset_n)
+  // Acknowledge ndmreset for one cycle after deassertion
+  `FF(cheshire_reset_q, cheshire_reset_n, 1'b0, clk_i, rst_ni)
+  assign ndmreset_ack = cheshire_reset_n & ~cheshire_reset_q;
 
   // Debug Module
   dm_top #(
@@ -957,10 +957,10 @@ module cheshire_soc import cheshire_pkg::*; #(
   ) i_dbg_dm_top (
     .clk_i,
     .rst_ni,
-    .next_dm_addr_i       ( 32'(EXTROM_BASE_ADDR) ),
+    .next_dm_addr_i       ( '0 ),
     .testmode_i           ( test_mode_i ),
     .ndmreset_o           ( ndmreset ),
-    .ndmreset_ack_i       ( ndmreset ),
+    .ndmreset_ack_i       ( ndmreset_ack ),
     .dmactive_o           ( dbg_active_o  ),
     .debug_req_o          ( dbg_req       ),
     .unavailable_i        ( dbg_unavail   ),
