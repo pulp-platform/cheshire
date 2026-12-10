@@ -464,10 +464,14 @@ package cheshire_pkg;
     ret.DmBaseAddress         = EXTROM_BASE_ADDR;
     ret.HaltAddress           = 'h800; // Relative to EXTROM_BASE_ADDR
     ret.ExceptionAddress      = 'h810; // Relative to EXTROM_BASE_ADDR
-    ret.NrNonIdempotentRules  = 2;   // Periphs, ExtNonCI;
-    ret.NonIdempotentAddrBase = {EXTROM_BASE_ADDR, NoCieBase};
+    ret.NrNonIdempotentRules  = 3;   // Periphs below bootrom, Periphs above bootrom, ExtNonCI;
+    ret.NonIdempotentAddrBase = {EXTROM_BASE_ADDR + EXTROM_SIZE,
+                                 BOOTROM_BASE_ADDR + BOOTROM_SIZE,
+                                 NoCieBase};
+    ret.NonIdempotentLength   = {BOOTROM_BASE_ADDR - (EXTROM_BASE_ADDR + EXTROM_SIZE),
+                                 SPM_BASE_ADDR - (BOOTROM_BASE_ADDR + BOOTROM_SIZE),
+                                 64'h6000_0000 - cfg.Cva6ExtCieLength};
     ret.MemSubsystem          = config_pkg::MEM_HPDCACHE_AXI;
-    ret.NonIdempotentLength   = {SPM_BASE_ADDR, 64'h6000_0000 - cfg.Cva6ExtCieLength};
     ret.NrExecuteRegionRules  = 6;   // Debug, Bootrom, SPM, SPM Uncached, LLCOut, ExtCI;
     ret.ExecuteRegionAddrBase = {EXTROM_BASE_ADDR, BOOTROM_BASE_ADDR, SPM_BASE_ADDR, SPM_UNC_BASE_ADDR, cfg.LlcOutRegionStart, CieBase};
     ret.ExecuteRegionLength   = {EXTROM_SIZE,      BOOTROM_SIZE     , SizeSpm      , SizeSpm          , SizeLlcOut           , cfg.Cva6ExtCieLength};
