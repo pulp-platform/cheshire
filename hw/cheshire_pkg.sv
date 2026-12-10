@@ -498,6 +498,10 @@ package cheshire_pkg;
     ret.BTBEntries            = cfg.Cva6BTBEntries;
     ret.BHTEntries            = cfg.Cva6BHTEntries;
     ret.NrPMPEntries          = cfg.Cva6NrPMPEntries;
+    `ifdef TARGET_OPENHW
+    // Same number of PMP entries as the fpga_linux_cv64a6 config
+    ret.NrPMPEntries          = 8;
+    `endif
     // Return modified config
     return ret;
   endfunction
