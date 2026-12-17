@@ -101,7 +101,7 @@ packages:
       Git: https://github.com/pulp-platform/common_verification.git
     dependencies: []
   cva6:
-    revision: e34dfd063d4ce58e23053077cc165808cbcc736b
+    revision: 1de239e70c3234271191137426214efcb7067d07
     version: null
     source:
       Git: https://github.com/ricted98/cva6.git
@@ -120,7 +120,7 @@ packages:
     dependencies:
     - axi
   fpnew:
-    revision: 3eb6afeab2cb33f7d8689222955d0171aeb3a801
+    revision: 355c388ed0899643d41194aed22d3bd2c09e84b3
     version: null
     source:
       Git: https://github.com/openhwgroup/cvfpu.git
