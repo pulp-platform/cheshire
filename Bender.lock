@@ -101,7 +101,7 @@ packages:
       Git: https://github.com/pulp-platform/common_verification.git
     dependencies: []
   cva6:
-    revision: 1de239e70c3234271191137426214efcb7067d07
+    revision: 33146258c9c6353d3fc1e7e3f300fc7239a3e73a
     version: null
     source:
       Git: https://github.com/ricted98/cva6.git
